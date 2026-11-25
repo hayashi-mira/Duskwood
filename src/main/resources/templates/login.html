@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: entete('Connexion')}"></head>
+<body class="bg-light">
+<main class="container" style="max-width:420px; margin-top:12vh">
+  <div class="card shadow-sm"><div class="card-body">
+    <h1 class="h4 text-success mb-3">Coopérative agricole</h1>
+    <div class="alert alert-danger" th:if="${param.error}">Identifiant ou mot de passe incorrect.</div>
+    <div class="alert alert-info" th:if="${param.deconnecte}">Vous êtes déconnecté.</div>
+    <form th:action="@{/login}" method="post">
+      <div class="mb-3"><label class="form-label">Identifiant</label><input name="username" class="form-control" autofocus required></div>
+      <div class="mb-3"><label class="form-label">Mot de passe</label><input name="password" type="password" class="form-control" required></div>
+      <button class="btn btn-success w-100">Se connecter</button>
+    </form>
+  </div></div>
+</main>
+</body>
+</html>

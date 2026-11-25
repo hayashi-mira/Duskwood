@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: entete('Stock')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container my-4">
+<div th:replace="~{fragments/layout :: messages}"></div>
+<h1 class="h3">Stock en entrepôt</h1>
+<table class="table table-striped col-md-6">
+  <thead><tr><th>Culture</th><th class="text-end">Quantité (kg)</th></tr></thead>
+  <tbody>
+    <tr th:each="s : ${stocks}"><td th:text="${s.culture.nom}"></td><td class="text-end" th:text="${s.quantiteKg}"></td></tr>
+    <tr th:if="${stocks.empty}"><td colspan="2" class="text-muted text-center">Stock vide.</td></tr>
+  </tbody>
+  <tfoot><tr class="fw-bold"><td>Total</td><td class="text-end" th:text="${total}"></td></tr></tfoot>
+</table>
+</main>
+</body>
+</html>

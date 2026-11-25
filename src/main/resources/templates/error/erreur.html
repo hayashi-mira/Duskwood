@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: entete('Erreur')}"></head>
+<body><main class="container my-5 text-center">
+  <h1 class="h2" th:text="${titre}">Erreur</h1><p class="lead" th:text="${message}"></p>
+  <a class="btn btn-success" href="javascript:history.back()">Retour</a>
+</main></body></html>

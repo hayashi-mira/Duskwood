@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: entete('Adhérents')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container my-4">
+<div th:replace="~{fragments/layout :: messages}"></div>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 m-0">Adhérents</h1>
+  <a class="btn btn-success" th:href="@{/adherents/nouveau}">+ Nouvel adhérent</a>
+</div>
+<form class="row g-2 mb-3 no-print" method="get" th:action="@{/adherents}">
+  <div class="col-md-5"><input class="form-control" name="q" th:value="${q}" placeholder="Rechercher (nom, prénom, matricule, village)"></div>
+  <div class="col-md-3"><select class="form-select" name="tri">
+    <option value="nom" th:selected="${tri=='nom'}">Trier par nom</option>
+    <option value="prenom" th:selected="${tri=='prenom'}">Trier par prénom</option>
+    <option value="matricule" th:selected="${tri=='matricule'}">Trier par matricule</option>
+    <option value="village" th:selected="${tri=='village'}">Trier par village</option>
+    <option value="dateAdhesion" th:selected="${tri=='dateAdhesion'}">Trier par date d'adhésion</option></select></div>
+  <div class="col-md-2"><select class="form-select" name="dir">
+    <option value="asc" th:selected="${dir=='asc'}">Croissant</option><option value="desc" th:selected="${dir=='desc'}">Décroissant</option></select></div>
+  <div class="col-md-2"><button class="btn btn-outline-success w-100">Filtrer</button></div>
+</form>
+<table class="table table-striped align-middle">
+  <thead><tr><th>Matricule</th><th>Nom</th><th>Prénom</th><th>Téléphone</th><th>Village</th><th>Adhésion</th><th></th></tr></thead>
+  <tbody>
+    <tr th:each="a : ${page.content}">
+      <td th:text="${a.matricule}"></td><td th:text="${a.nom}"></td><td th:text="${a.prenom}"></td>
+      <td th:text="${a.telephone}"></td><td th:text="${a.village}"></td><td th:text="${#temporals.format(a.dateAdhesion,'dd/MM/yyyy')}"></td>
+      <td class="text-end">
+        <a class="btn btn-sm btn-outline-primary" th:href="@{/adherents/{id}/modifier(id=${a.id})}">Modifier</a>
+        <form th:action="@{/adherents/{id}/supprimer(id=${a.id})}" method="post" class="d-inline" onsubmit="return confirm('Confirmer la suppression de cet adhérent ?')">
+          <button class="btn btn-sm btn-outline-danger">Supprimer</button></form>
+      </td>
+    </tr>
+    <tr th:if="${page.empty}"><td colspan="7" class="text-center text-muted">Aucun adhérent trouvé.</td></tr>
+  </tbody>
+</table>
+<div th:replace="~{fragments/layout :: pagination(${page}, '/adherents')}"></div>
+</main>
+</body>
+</html>

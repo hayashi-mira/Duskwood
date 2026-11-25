@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: entete('Ventes')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container my-4">
+<div th:replace="~{fragments/layout :: messages}"></div>
+<h1 class="h3">Ventes collectives</h1>
+<form th:action="@{/ventes}" th:object="${vente}" method="post" class="row g-2 mb-4">
+  <div th:replace="~{fragments/layout :: erreursGlobales}"></div>
+  <div class="col-md-2"><select class="form-select" th:field="*{campagneId}" th:errorclass="is-invalid"><option value="">Campagne</option>
+    <option th:each="c : ${campagnes}" th:value="${c.id}" th:text="${c.libelle}"></option></select><div class="invalid-feedback" th:errors="*{campagneId}"></div></div>
+  <div class="col-md-2"><select class="form-select" th:field="*{cultureId}" th:errorclass="is-invalid"><option value="">Culture</option>
+    <option th:each="c : ${cultures}" th:value="${c.id}" th:text="${c.nom}"></option></select><div class="invalid-feedback" th:errors="*{cultureId}"></div></div>
+  <div class="col-md-2"><input class="form-control" th:field="*{acheteur}" th:errorclass="is-invalid" placeholder="Acheteur"><div class="invalid-feedback" th:errors="*{acheteur}"></div></div>
+  <div class="col-md-2"><input class="form-control" th:field="*{quantiteKg}" th:errorclass="is-invalid" placeholder="Quantité (kg)"><div class="invalid-feedback" th:errors="*{quantiteKg}"></div></div>
+  <div class="col-md-2"><input class="form-control" th:field="*{prixUnitaireKg}" th:errorclass="is-invalid" placeholder="Prix/kg (FCFA)"><div class="invalid-feedback" th:errors="*{prixUnitaireKg}"></div></div>
+  <div class="col-md-2"><input type="date" class="form-control" th:field="*{dateVente}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{dateVente}"></div></div>
+  <div class="col-12"><button class="btn btn-success">Enregistrer la vente</button></div>
+</form>
+<table class="table table-striped align-middle">
+  <thead><tr><th>Date</th><th>Acheteur</th><th>Culture</th><th>Quantité (kg)</th><th>Prix/kg</th><th>Montant (FCFA)</th><th>Campagne</th><th></th></tr></thead>
+  <tbody>
+    <tr th:each="v : ${ventes}"><td th:text="${#temporals.format(v.dateVente,'dd/MM/yyyy')}"></td><td th:text="${v.acheteur}"></td><td th:text="${v.culture.nom}"></td>
+      <td th:text="${v.quantiteKg}"></td><td th:text="${v.prixUnitaireKg}"></td><td th:text="${v.montant}"></td><td th:text="${v.campagne.libelle}"></td>
+      <td class="text-end"><form th:action="@{/ventes/{id}/annuler(id=${v.id})}" method="post" onsubmit="return confirm('Confirmer l\'annulation de cette vente ?')">
+        <button class="btn btn-sm btn-outline-danger">Annuler</button></form></td></tr>
+  </tbody>
+</table>
+</main>
+</body>
+</html>

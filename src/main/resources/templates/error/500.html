@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: entete('Erreur interne')}"></head>
+<body><main class="container my-5 text-center">
+  <h1 class="display-4">500</h1><p class="lead">Une erreur inattendue s'est produite. Veuillez réessayer.</p>
+  <a class="btn btn-success" th:href="@{/}">Retour à l'accueil</a>
+</main></body></html>

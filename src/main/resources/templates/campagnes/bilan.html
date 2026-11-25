@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: entete('Bilan de campagne')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container my-4">
+<div th:replace="~{fragments/layout :: messages}"></div>
+<div class="d-flex justify-content-between align-items-center">
+  <h1 class="h3">Bilan : <span th:text="${b.campagne.libelle}"></span></h1>
+  <button class="btn btn-outline-secondary no-print" onclick="window.print()">Imprimer</button>
+</div>
+<div class="alert alert-warning" th:unless="${b.campagne.cloturee}">Campagne ouverte : la répartition ci-dessous est un aperçu, elle sera figée à la clôture.</div>
+<div class="alert alert-secondary" th:if="${b.campagne.cloturee}">Campagne clôturée : répartition définitive.</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card text-center"><div class="card-body"><div class="h4" th:text="${b.recolteKg}"></div>Récolté (kg)</div></div></div>
+  <div class="col-md-3"><div class="card text-center"><div class="card-body"><div class="h4" th:text="${b.venduKg}"></div>Vendu (kg)</div></div></div>
+  <div class="col-md-3"><div class="card text-center"><div class="card-body"><div class="h4" th:text="${b.chiffreAffaires}"></div>Chiffre d'affaires (FCFA)</div></div></div>
+  <div class="col-md-3"><div class="card text-center"><div class="card-body"><div class="h4" th:text="${b.credits}"></div>Crédits d'intrants (FCFA)</div></div></div>
+</div>
+<h2 class="h5">Répartition des revenus par adhérent</h2>
+<table class="table table-striped">
+  <thead><tr><th>Adhérent</th><th class="text-end">Revenu brut</th><th class="text-end">Crédit intrants</th><th class="text-end">Revenu net (FCFA)</th></tr></thead>
+  <tbody>
+    <tr th:each="r : ${b.repartitions}"><td th:text="${r.adherent.nomComplet}"></td><td class="text-end" th:text="${r.revenuBrut}"></td>
+      <td class="text-end" th:text="${r.creditIntrants}"></td><td class="text-end fw-bold" th:text="${r.revenuNet}"></td></tr>
+  </tbody>
+  <tfoot><tr class="fw-bold"><td colspan="3">Total net distribué</td><td class="text-end" th:text="${b.netTotal}"></td></tr></tfoot>
+</table>
+<p class="text-muted small">Un revenu net négatif signale un crédit d'intrants supérieur au revenu : dette de l'adhérent.</p>
+<h2 class="h5 mt-4">Quantités récoltées par culture (kg)</h2>
+<canvas id="graph" height="110"></canvas>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+  new Chart(document.getElementById('graph'), { type: 'bar',
+    data: { labels: /*[[${b.cultures}]]*/ [], datasets: [{ label: 'kg', data: /*[[${b.quantites}]]*/ [], backgroundColor: '#198754' }] },
+    options: { plugins: { legend: { display: false } } } });
+</script>
+</main>
+</body>
+</html>

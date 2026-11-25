@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: entete('Distributions')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container my-4">
+<div th:replace="~{fragments/layout :: messages}"></div>
+<h1 class="h3">Distribution d'intrants à crédit</h1>
+<form th:action="@{/intrants/distributions}" th:object="${distribution}" method="post" class="row g-2 mb-4">
+  <div th:replace="~{fragments/layout :: erreursGlobales}"></div>
+  <div class="col-md-3"><select class="form-select" th:field="*{adherentId}" th:errorclass="is-invalid"><option value="">Adhérent</option>
+    <option th:each="a : ${adherents}" th:value="${a.id}" th:text="${a.nomComplet}"></option></select><div class="invalid-feedback" th:errors="*{adherentId}"></div></div>
+  <div class="col-md-3"><select class="form-select" th:field="*{intrantId}" th:errorclass="is-invalid"><option value="">Intrant</option>
+    <option th:each="i : ${intrants}" th:value="${i.id}" th:text="${i.nom + ' (stock ' + i.quantiteStock + ')'}"></option></select><div class="invalid-feedback" th:errors="*{intrantId}"></div></div>
+  <div class="col-md-2"><select class="form-select" th:field="*{campagneId}" th:errorclass="is-invalid"><option value="">Campagne</option>
+    <option th:each="c : ${campagnes}" th:value="${c.id}" th:text="${c.libelle}"></option></select><div class="invalid-feedback" th:errors="*{campagneId}"></div></div>
+  <div class="col-md-1"><input class="form-control" th:field="*{quantite}" th:errorclass="is-invalid" placeholder="Qté"><div class="invalid-feedback" th:errors="*{quantite}"></div></div>
+  <div class="col-md-2"><input type="date" class="form-control" th:field="*{dateDistribution}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{dateDistribution}"></div></div>
+  <div class="col-md-1"><button class="btn btn-success w-100">OK</button></div>
+</form>
+<table class="table table-striped align-middle">
+  <thead><tr><th>Date</th><th>Adhérent</th><th>Intrant</th><th>Qté</th><th>Crédit (FCFA)</th><th>Campagne</th><th></th></tr></thead>
+  <tbody>
+    <tr th:each="d : ${distributions}"><td th:text="${#temporals.format(d.dateDistribution,'dd/MM/yyyy')}"></td><td th:text="${d.adherent.nomComplet}"></td>
+      <td th:text="${d.intrant.nom}"></td><td th:text="${d.quantite}"></td><td th:text="${d.montant}"></td><td th:text="${d.campagne.libelle}"></td>
+      <td class="text-end"><form th:action="@{/intrants/distributions/{id}/annuler(id=${d.id})}" method="post" onsubmit="return confirm('Confirmer l\'annulation de cette distribution ?')">
+        <button class="btn btn-sm btn-outline-danger">Annuler</button></form></td></tr>
+  </tbody>
+</table>
+</main>
+</body>
+</html>

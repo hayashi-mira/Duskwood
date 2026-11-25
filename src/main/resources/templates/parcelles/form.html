@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: entete('Parcelle')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container my-4">
+<div th:replace="~{fragments/layout :: messages}"></div>
+<h1 class="h3">Parcelle</h1>
+<form th:action="@{/parcelles/enregistrer}" th:object="${parcelle}" method="post" class="col-lg-6">
+  <input type="hidden" th:field="*{id}">
+  <div class="mb-3"><label class="form-label">Référence</label><input class="form-control" th:field="*{reference}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{reference}"></div></div>
+  <div class="mb-3"><label class="form-label">Adhérent</label>
+    <select class="form-select" th:field="*{adherentId}" th:errorclass="is-invalid"><option value="">-- Choisir --</option>
+      <option th:each="a : ${adherents}" th:value="${a.id}" th:text="${a.nomComplet}"></option></select>
+    <div class="invalid-feedback" th:errors="*{adherentId}"></div></div>
+  <div class="mb-3"><label class="form-label">Culture</label>
+    <select class="form-select" th:field="*{cultureId}" th:errorclass="is-invalid"><option value="">-- Choisir --</option>
+      <option th:each="c : ${cultures}" th:value="${c.id}" th:text="${c.nom}"></option></select>
+    <div class="invalid-feedback" th:errors="*{cultureId}"></div></div>
+  <div class="mb-3"><label class="form-label">Superficie (ha)</label><input class="form-control" th:field="*{superficieHa}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{superficieHa}"></div></div>
+  <div class="mb-3"><label class="form-label">Localisation</label><input class="form-control" th:field="*{localisation}"></div>
+  <button class="btn btn-success">Enregistrer</button> <a class="btn btn-link" th:href="@{/parcelles}">Annuler</a>
+</form>
+</main>
+</body>
+</html>

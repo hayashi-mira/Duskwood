@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: entete('Récoltes')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container my-4">
+<div th:replace="~{fragments/layout :: messages}"></div>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 m-0">Récoltes livrées</h1><a class="btn btn-success" th:href="@{/recoltes/nouveau}">+ Nouvelle récolte</a>
+</div>
+<form class="row g-2 mb-3 no-print" method="get" th:action="@{/recoltes}">
+  <div class="col-md-5"><input class="form-control" name="q" th:value="${q}" placeholder="Rechercher (adhérent ou culture)"></div>
+  <div class="col-md-3"><select class="form-select" name="tri">
+    <option value="dateLivraison" th:selected="${tri=='dateLivraison'}">Trier par date</option>
+    <option value="quantiteKg" th:selected="${tri=='quantiteKg'}">Trier par quantité</option>
+    <option value="adherent.nom" th:selected="${tri=='adherent.nom'}">Trier par adhérent</option>
+    <option value="culture.nom" th:selected="${tri=='culture.nom'}">Trier par culture</option></select></div>
+  <div class="col-md-2"><select class="form-select" name="dir">
+    <option value="desc" th:selected="${dir=='desc'}">Décroissant</option><option value="asc" th:selected="${dir=='asc'}">Croissant</option></select></div>
+  <div class="col-md-2"><button class="btn btn-outline-success w-100">Filtrer</button></div>
+</form>
+<table class="table table-striped align-middle">
+  <thead><tr><th>Date</th><th>Adhérent</th><th>Culture</th><th>Quantité (kg)</th><th>Campagne</th><th></th></tr></thead>
+  <tbody>
+    <tr th:each="r : ${page.content}">
+      <td th:text="${#temporals.format(r.dateLivraison,'dd/MM/yyyy')}"></td><td th:text="${r.adherent.nomComplet}"></td>
+      <td th:text="${r.culture.nom}"></td><td th:text="${r.quantiteKg}"></td><td th:text="${r.campagne.libelle}"></td>
+      <td class="text-end">
+        <a class="btn btn-sm btn-outline-primary" th:href="@{/recoltes/{id}/modifier(id=${r.id})}">Modifier</a>
+        <form th:action="@{/recoltes/{id}/supprimer(id=${r.id})}" method="post" class="d-inline" onsubmit="return confirm('Confirmer la suppression de cette récolte ?')">
+          <button class="btn btn-sm btn-outline-danger">Supprimer</button></form></td>
+    </tr>
+    <tr th:if="${page.empty}"><td colspan="6" class="text-center text-muted">Aucune récolte trouvée.</td></tr>
+  </tbody>
+</table>
+<div th:replace="~{fragments/layout :: pagination(${page}, '/recoltes')}"></div>
+</main>
+</body>
+</html>

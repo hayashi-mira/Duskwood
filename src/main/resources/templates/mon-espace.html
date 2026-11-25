@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: entete('Mon espace')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container my-4">
+<div th:replace="~{fragments/layout :: messages}"></div>
+<div class="d-flex justify-content-between align-items-center">
+  <h1 class="h3">Mon espace : <span th:text="${e.adherent.nomComplet}"></span></h1>
+  <button class="btn btn-outline-secondary no-print" onclick="window.print()">Imprimer mon relevé</button>
+</div>
+<p class="text-muted">Matricule <strong th:text="${e.adherent.matricule}"></strong> – <span th:text="${e.adherent.village}"></span></p>
+<h2 class="h5">Mes livraisons</h2>
+<table class="table table-sm"><thead><tr><th>Date</th><th>Culture</th><th>Quantité (kg)</th><th>Campagne</th></tr></thead><tbody>
+  <tr th:each="r : ${e.recoltes}"><td th:text="${#temporals.format(r.dateLivraison,'dd/MM/yyyy')}"></td><td th:text="${r.culture.nom}"></td><td th:text="${r.quantiteKg}"></td><td th:text="${r.campagne.libelle}"></td></tr>
+  <tr th:if="${e.recoltes.empty}"><td colspan="4" class="text-muted">Aucune livraison.</td></tr></tbody></table>
+<h2 class="h5">Mes intrants à crédit</h2>
+<table class="table table-sm"><thead><tr><th>Date</th><th>Intrant</th><th>Quantité</th><th>Crédit (FCFA)</th></tr></thead><tbody>
+  <tr th:each="d : ${e.distributions}"><td th:text="${#temporals.format(d.dateDistribution,'dd/MM/yyyy')}"></td><td th:text="${d.intrant.nom}"></td><td th:text="${d.quantite}"></td><td th:text="${d.montant}"></td></tr>
+  <tr th:if="${e.distributions.empty}"><td colspan="4" class="text-muted">Aucun crédit.</td></tr></tbody></table>
+<h2 class="h5">Mes revenus (campagnes clôturées)</h2>
+<table class="table table-sm"><thead><tr><th>Campagne</th><th class="text-end">Brut</th><th class="text-end">Crédit</th><th class="text-end">Net (FCFA)</th></tr></thead><tbody>
+  <tr th:each="r : ${e.repartitions}"><td th:text="${r.campagne.libelle}"></td><td class="text-end" th:text="${r.revenuBrut}"></td><td class="text-end" th:text="${r.creditIntrants}"></td><td class="text-end fw-bold" th:text="${r.revenuNet}"></td></tr>
+  <tr th:if="${e.repartitions.empty}"><td colspan="4" class="text-muted">Aucune répartition pour le moment.</td></tr></tbody></table>
+</main>
+</body>
+</html>

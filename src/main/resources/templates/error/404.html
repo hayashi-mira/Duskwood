@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: entete('Page introuvable')}"></head>
+<body><main class="container my-5 text-center">
+  <h1 class="display-4">404</h1><p class="lead">La page demandée n'existe pas.</p>
+  <a class="btn btn-success" th:href="@{/}">Retour à l'accueil</a>
+</main></body></html>

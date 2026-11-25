@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: entete('Campagnes')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container my-4">
+<div th:replace="~{fragments/layout :: messages}"></div>
+<h1 class="h3">Campagnes</h1>
+<form th:action="@{/campagnes}" th:object="${campagne}" method="post" class="row g-2 mb-4">
+  <div th:replace="~{fragments/layout :: erreursGlobales}"></div>
+  <input type="hidden" th:field="*{id}">
+  <div class="col-md-4"><input class="form-control" th:field="*{libelle}" th:errorclass="is-invalid" placeholder="Libellé"><div class="invalid-feedback" th:errors="*{libelle}"></div></div>
+  <div class="col-md-3"><input type="date" class="form-control" th:field="*{dateDebut}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{dateDebut}"></div></div>
+  <div class="col-md-3"><input type="date" class="form-control" th:field="*{dateFin}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{dateFin}"></div></div>
+  <div class="col-md-2"><button class="btn btn-success w-100">Enregistrer</button></div>
+</form>
+<table class="table table-striped align-middle">
+  <thead><tr><th>Libellé</th><th>Début</th><th>Fin</th><th>État</th><th></th></tr></thead>
+  <tbody>
+    <tr th:each="c : ${campagnes}"><td th:text="${c.libelle}"></td><td th:text="${#temporals.format(c.dateDebut,'dd/MM/yyyy')}"></td><td th:text="${#temporals.format(c.dateFin,'dd/MM/yyyy')}"></td>
+      <td><span class="badge bg-secondary" th:if="${c.cloturee}">Clôturée</span><span class="badge bg-success" th:unless="${c.cloturee}">Ouverte</span></td>
+      <td class="text-end">
+        <a class="btn btn-sm btn-outline-secondary" th:href="@{/campagnes/{id}/bilan(id=${c.id})}">Bilan</a>
+        <a class="btn btn-sm btn-outline-primary" th:unless="${c.cloturee}" th:href="@{/campagnes(id=${c.id})}">Modifier</a>
+        <form th:unless="${c.cloturee}" th:action="@{/campagnes/{id}/cloturer(id=${c.id})}" method="post" class="d-inline"
+              onsubmit="return confirm('Clôturer cette campagne ? La répartition sera figée et plus aucune saisie ne sera possible.')">
+          <button class="btn btn-sm btn-warning">Clôturer</button></form></td></tr>
+  </tbody>
+</table>
+</main>
+</body>
+</html>

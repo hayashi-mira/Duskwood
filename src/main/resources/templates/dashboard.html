@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: entete('Tableau de bord')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container my-4">
+<div th:replace="~{fragments/layout :: messages}"></div>
+<h1 class="h3">Tableau de bord</h1>
+<p class="text-muted" th:if="${s.campagne != null}">Campagne en cours : <strong th:text="${s.campagne.libelle}"></strong></p>
+<p class="text-muted" th:if="${s.campagne == null}">Aucune campagne ouverte.</p>
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="card text-center"><div class="card-body"><div class="display-6" th:text="${s.nbAdherents}">0</div>Adhérents</div></div></div>
+  <div class="col-md-4"><div class="card text-center"><div class="card-body"><div class="display-6" th:text="${s.nbParcelles}">0</div>Parcelles</div></div></div>
+  <div class="col-md-4"><div class="card text-center"><div class="card-body"><div class="display-6" th:text="${#numbers.formatDecimal(s.stockTotalKg,1,'WHITESPACE',0,'POINT')}">0</div>Stock en entrepôt (kg)</div></div></div>
+  <div class="col-md-4"><div class="card text-center"><div class="card-body"><div class="display-6" th:text="${#numbers.formatDecimal(s.recolteKg,1,'WHITESPACE',0,'POINT')}">0</div>Récoltes de la campagne (kg)</div></div></div>
+  <div class="col-md-4"><div class="card text-center"><div class="card-body"><div class="display-6" th:text="${#numbers.formatDecimal(s.chiffreAffaires,1,'WHITESPACE',0,'POINT')}">0</div>Chiffre d'affaires (FCFA)</div></div></div>
+  <div class="col-md-4"><div class="card text-center"><div class="card-body"><div class="display-6" th:text="${#numbers.formatDecimal(s.creditsEnCours,1,'WHITESPACE',0,'POINT')}">0</div>Crédits d'intrants (FCFA)</div></div></div>
+</div>
+<div class="row">
+  <div class="col-lg-6 mb-4">
+    <h2 class="h5">Quantités récoltées par culture (kg)</h2>
+    <canvas id="graph" height="160"></canvas>
+  </div>
+  <div class="col-lg-6 mb-4" sec:authorize="hasRole('GESTIONNAIRE')">
+    <h2 class="h5">Dernières actions (journal)</h2>
+    <table class="table table-sm">
+      <tr th:each="j : ${s.journal}"><td th:text="${#temporals.format(j.dateAction,'dd/MM HH:mm')}"></td><td th:text="${j.utilisateur}"></td><td th:text="${j.action}"></td></tr>
+    </table>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+  new Chart(document.getElementById('graph'), {
+    type: 'bar',
+    data: { labels: /*[[${s.cultures}]]*/ [], datasets: [{ label: 'Quantité (kg)', data: /*[[${s.quantites}]]*/ [], backgroundColor: '#198754' }] },
+    options: { plugins: { legend: { display: false } } }
+  });
+</script>
+</main>
+</body>
+</html>

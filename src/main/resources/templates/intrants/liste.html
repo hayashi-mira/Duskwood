@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: entete('Intrants')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container my-4">
+<div th:replace="~{fragments/layout :: messages}"></div>
+<h1 class="h3">Catalogue des intrants</h1>
+<form th:action="@{/intrants}" th:object="${intrant}" method="post" class="row g-2 mb-4">
+  <input type="hidden" th:field="*{id}">
+  <div class="col-md-4"><input class="form-control" th:field="*{nom}" th:errorclass="is-invalid" placeholder="Nom"><div class="invalid-feedback" th:errors="*{nom}"></div></div>
+  <div class="col-md-2"><select class="form-select" th:field="*{type}" th:errorclass="is-invalid">
+    <option value="">Type</option><option value="SEMENCE">SEMENCE</option><option value="ENGRAIS">ENGRAIS</option><option value="PHYTO">PHYTO</option></select>
+    <div class="invalid-feedback" th:errors="*{type}"></div></div>
+  <div class="col-md-2"><input class="form-control" th:field="*{prixUnitaire}" th:errorclass="is-invalid" placeholder="Prix (FCFA)"><div class="invalid-feedback" th:errors="*{prixUnitaire}"></div></div>
+  <div class="col-md-2"><input class="form-control" th:field="*{quantiteStock}" th:errorclass="is-invalid" placeholder="Stock"><div class="invalid-feedback" th:errors="*{quantiteStock}"></div></div>
+  <div class="col-md-2"><button class="btn btn-success w-100">Enregistrer</button></div>
+</form>
+<table class="table table-striped align-middle">
+  <thead><tr><th>Nom</th><th>Type</th><th>Prix (FCFA)</th><th>Stock</th><th></th></tr></thead>
+  <tbody>
+    <tr th:each="i : ${intrants}"><td th:text="${i.nom}"></td><td th:text="${i.type}"></td><td th:text="${i.prixUnitaire}"></td><td th:text="${i.quantiteStock}"></td>
+      <td class="text-end">
+        <a class="btn btn-sm btn-outline-primary" th:href="@{/intrants(id=${i.id})}">Modifier</a>
+        <form th:action="@{/intrants/{id}/supprimer(id=${i.id})}" method="post" class="d-inline" onsubmit="return confirm('Confirmer la suppression de cet intrant ?')">
+          <button class="btn btn-sm btn-outline-danger">Supprimer</button></form></td></tr>
+  </tbody>
+</table>
+</main>
+</body>
+</html>

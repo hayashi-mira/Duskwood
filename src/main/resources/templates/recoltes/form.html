@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: entete('Récolte')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container my-4">
+<div th:replace="~{fragments/layout :: messages}"></div>
+<h1 class="h3">Récolte livrée</h1>
+<form th:action="@{/recoltes/enregistrer}" th:object="${recolte}" method="post" class="col-lg-6">
+  <div th:replace="~{fragments/layout :: erreursGlobales}"></div>
+  <input type="hidden" th:field="*{id}">
+  <div class="mb-3"><label class="form-label">Adhérent</label>
+    <select class="form-select" th:field="*{adherentId}" th:errorclass="is-invalid"><option value="">-- Choisir --</option>
+      <option th:each="a : ${adherents}" th:value="${a.id}" th:text="${a.nomComplet}"></option></select>
+    <div class="invalid-feedback" th:errors="*{adherentId}"></div></div>
+  <div class="mb-3"><label class="form-label">Culture</label>
+    <select class="form-select" th:field="*{cultureId}" th:errorclass="is-invalid"><option value="">-- Choisir --</option>
+      <option th:each="c : ${cultures}" th:value="${c.id}" th:text="${c.nom}"></option></select>
+    <div class="invalid-feedback" th:errors="*{cultureId}"></div></div>
+  <div class="mb-3"><label class="form-label">Campagne (ouvertes uniquement)</label>
+    <select class="form-select" th:field="*{campagneId}" th:errorclass="is-invalid"><option value="">-- Choisir --</option>
+      <option th:each="c : ${campagnes}" th:value="${c.id}" th:text="${c.libelle}"></option></select>
+    <div class="invalid-feedback" th:errors="*{campagneId}"></div></div>
+  <div class="mb-3"><label class="form-label">Quantité (kg)</label><input class="form-control" th:field="*{quantiteKg}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{quantiteKg}"></div></div>
+  <div class="mb-3"><label class="form-label">Date de livraison</label><input type="date" class="form-control" th:field="*{dateLivraison}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{dateLivraison}"></div></div>
+  <button class="btn btn-success">Enregistrer</button> <a class="btn btn-link" th:href="@{/recoltes}">Annuler</a>
+</form>
+</main>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: entete('Accès interdit')}"></head>
+<body><main class="container my-5 text-center">
+  <h1 class="display-4">403</h1><p class="lead">Vous n'avez pas le droit d'accéder à cette page.</p>
+  <a class="btn btn-success" th:href="@{/}">Retour à l'accueil</a>
+</main></body></html>

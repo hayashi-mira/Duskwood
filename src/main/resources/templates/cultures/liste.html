@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: entete('Cultures')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container my-4">
+<div th:replace="~{fragments/layout :: messages}"></div>
+<h1 class="h3">Cultures</h1>
+<form th:action="@{/cultures}" th:object="${culture}" method="post" class="row g-2 mb-4">
+  <div th:replace="~{fragments/layout :: erreursGlobales}"></div>
+  <input type="hidden" th:field="*{id}">
+  <div class="col-md-6"><input class="form-control" th:field="*{nom}" th:errorclass="is-invalid" placeholder="Nom de la culture"><div class="invalid-feedback" th:errors="*{nom}"></div></div>
+  <div class="col-md-3"><button class="btn btn-success">Enregistrer</button> <a class="btn btn-link" th:href="@{/cultures}">Nouveau</a></div>
+</form>
+<table class="table table-striped align-middle col-md-6">
+  <thead><tr><th>Culture</th><th></th></tr></thead>
+  <tbody>
+    <tr th:each="c : ${cultures}"><td th:text="${c.nom}"></td>
+      <td class="text-end">
+        <a class="btn btn-sm btn-outline-primary" th:href="@{/cultures(id=${c.id})}">Modifier</a>
+        <form th:action="@{/cultures/{id}/supprimer(id=${c.id})}" method="post" class="d-inline" onsubmit="return confirm('Confirmer la suppression de cette culture ?')">
+          <button class="btn btn-sm btn-outline-danger">Supprimer</button></form></td></tr>
+  </tbody>
+</table>
+</main>
+</body>
+</html>

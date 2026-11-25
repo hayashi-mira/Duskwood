@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: entete('Adhérent')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container my-4">
+<div th:replace="~{fragments/layout :: messages}"></div>
+<h1 class="h3">Adhérent</h1>
+<form th:action="@{/adherents/enregistrer}" th:object="${adherent}" method="post" class="col-lg-6">
+  <div th:replace="~{fragments/layout :: erreursGlobales}"></div>
+  <input type="hidden" th:field="*{id}">
+  <div class="mb-3"><label class="form-label">Matricule</label><input class="form-control" th:field="*{matricule}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{matricule}"></div></div>
+  <div class="mb-3"><label class="form-label">Nom</label><input class="form-control" th:field="*{nom}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{nom}"></div></div>
+  <div class="mb-3"><label class="form-label">Prénom</label><input class="form-control" th:field="*{prenom}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{prenom}"></div></div>
+  <div class="mb-3"><label class="form-label">Téléphone</label><input class="form-control" th:field="*{telephone}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{telephone}"></div></div>
+  <div class="mb-3"><label class="form-label">Village</label><input class="form-control" th:field="*{village}"></div>
+  <div class="mb-3"><label class="form-label">Date d'adhésion</label><input type="date" class="form-control" th:field="*{dateAdhesion}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{dateAdhesion}"></div></div>
+  <button class="btn btn-success">Enregistrer</button> <a class="btn btn-link" th:href="@{/adherents}">Annuler</a>
+</form>
+</main>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: entete('Parcelles')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container my-4">
+<div th:replace="~{fragments/layout :: messages}"></div>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 m-0">Parcelles</h1><a class="btn btn-success" th:href="@{/parcelles/nouveau}">+ Nouvelle parcelle</a>
+</div>
+<table class="table table-striped align-middle">
+  <thead><tr><th>Référence</th><th>Adhérent</th><th>Culture</th><th>Superficie (ha)</th><th>Localisation</th><th></th></tr></thead>
+  <tbody>
+    <tr th:each="p : ${parcelles}">
+      <td th:text="${p.reference}"></td><td th:text="${p.adherent.nomComplet}"></td><td th:text="${p.culture.nom}"></td>
+      <td th:text="${p.superficieHa}"></td><td th:text="${p.localisation}"></td>
+      <td class="text-end">
+        <a class="btn btn-sm btn-outline-primary" th:href="@{/parcelles/{id}/modifier(id=${p.id})}">Modifier</a>
+        <form th:action="@{/parcelles/{id}/supprimer(id=${p.id})}" method="post" class="d-inline" onsubmit="return confirm('Confirmer la suppression de cette parcelle ?')">
+          <button class="btn btn-sm btn-outline-danger">Supprimer</button></form>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</main>
+</body>
+</html>
