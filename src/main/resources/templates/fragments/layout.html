@@ -36,12 +36,12 @@
 <div th:fragment="erreursGlobales">
   <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
 </div>
-<nav th:fragment="pagination(page, url)" th:if="${page.totalPages > 1}" class="no-print">
+<div th:fragment="pagination(page, url)" th:if="${page.totalPages > 1}" class="no-print" role="navigation" aria-label="Pagination">
   <ul class="pagination">
     <li class="page-item" th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}" th:classappend="${i == page.number} ? 'active'">
       <a class="page-link" th:href="@{${url}(page=${i}, q=${q}, tri=${tri}, dir=${dir})}" th:text="${i + 1}">1</a>
     </li>
   </ul>
-</nav>
+</div>
 </body>
 </html>
