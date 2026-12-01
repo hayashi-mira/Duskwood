@@ -3,39 +3,85 @@
 <head th:replace="~{fragments/layout :: entete('Tableau de bord')}"></head>
 <body>
 <div th:replace="~{fragments/layout :: nav}"></div>
-<main class="container my-4">
-<div th:replace="~{fragments/layout :: messages}"></div>
-<h1 class="h3">Tableau de bord</h1>
-<p class="text-muted" th:if="${s.campagne != null}">Campagne en cours : <strong th:text="${s.campagne.libelle}"></strong></p>
-<p class="text-muted" th:if="${s.campagne == null}">Aucune campagne ouverte.</p>
-<div class="row g-3 mb-4">
-  <div class="col-md-4"><div class="card text-center"><div class="card-body"><div class="display-6" th:text="${s.nbAdherents}">0</div>Adhérents</div></div></div>
-  <div class="col-md-4"><div class="card text-center"><div class="card-body"><div class="display-6" th:text="${s.nbParcelles}">0</div>Parcelles</div></div></div>
-  <div class="col-md-4"><div class="card text-center"><div class="card-body"><div class="display-6" th:text="${#numbers.formatDecimal(s.stockTotalKg,1,'WHITESPACE',0,'POINT')}">0</div>Stock en entrepôt (kg)</div></div></div>
-  <div class="col-md-4"><div class="card text-center"><div class="card-body"><div class="display-6" th:text="${#numbers.formatDecimal(s.recolteKg,1,'WHITESPACE',0,'POINT')}">0</div>Récoltes de la campagne (kg)</div></div></div>
-  <div class="col-md-4"><div class="card text-center"><div class="card-body"><div class="display-6" th:text="${#numbers.formatDecimal(s.chiffreAffaires,1,'WHITESPACE',0,'POINT')}">0</div>Chiffre d'affaires (FCFA)</div></div></div>
-  <div class="col-md-4"><div class="card text-center"><div class="card-body"><div class="display-6" th:text="${#numbers.formatDecimal(s.creditsEnCours,1,'WHITESPACE',0,'POINT')}">0</div>Crédits d'intrants (FCFA)</div></div></div>
-</div>
-<div class="row">
-  <div class="col-lg-6 mb-4">
-    <h2 class="h5">Quantités récoltées par culture (kg)</h2>
-    <canvas id="graph" height="160"></canvas>
+<main class="container my-4 dashboard">
+  <div th:replace="~{fragments/layout :: messages}"></div>
+  <div class="dashboard-heading mb-4">
+    <div>
+      <span class="eyebrow">VOTRE COOPÉRATIVE, EN UN COUP D’ŒIL</span>
+      <h1 class="display-6 mb-2">Tableau de bord</h1>
+      <p class="text-muted mb-0" th:if="${s.campagne != null}">Campagne en cours : <strong class="campaign-name" th:text="${s.campagne.libelle}"></strong></p>
+      <p class="text-muted mb-0" th:if="${s.campagne == null}">Aucune campagne ouverte.</p>
+    </div>
+    <div class="season-mark" aria-hidden="true"><span>✳</span><small>TERRE<br> &amp; AVENIR</small></div>
   </div>
-  <div class="col-lg-6 mb-4" sec:authorize="hasRole('GESTIONNAIRE')">
-    <h2 class="h5">Dernières actions (journal)</h2>
-    <table class="table table-sm">
-      <tr th:each="j : ${s.journal}"><td th:text="${#temporals.format(j.dateAction,'dd/MM HH:mm')}"></td><td th:text="${j.utilisateur}"></td><td th:text="${j.action}"></td></tr>
-    </table>
+  <div class="row g-3 mb-4 stats-grid">
+    <div class="col-md-4"><div class="card stat-card"><div class="card-body"><div class="stat-top"><span class="stat-icon">♧</span><span class="stat-label">COMMUNAUTÉ</span></div><div class="display-6" th:text="${s.nbAdherents}">0</div><div class="stat-caption">Adhérents</div></div></div></div>
+    <div class="col-md-4"><div class="card stat-card"><div class="card-body"><div class="stat-top"><span class="stat-icon gold-icon">⌖</span><span class="stat-label">TERROIR</span></div><div class="display-6" th:text="${s.nbParcelles}">0</div><div class="stat-caption">Parcelles cultivées</div></div></div></div>
+    <div class="col-md-4"><div class="card stat-card"><div class="card-body"><div class="stat-top"><span class="stat-icon gold-icon">▤</span><span class="stat-label">RÉSERVES</span></div><div class="display-6" th:text="${#numbers.formatDecimal(s.stockTotalKg,1,'WHITESPACE',0,'POINT')}">0</div><div class="stat-caption">Stock en entrepôt (kg)</div></div></div></div>
+    <div class="col-md-4"><div class="card stat-card"><div class="card-body"><div class="stat-top"><span class="stat-icon">✳</span><span class="stat-label">SAISON</span></div><div class="display-6" th:text="${#numbers.formatDecimal(s.recolteKg,1,'WHITESPACE',0,'POINT')}">0</div><div class="stat-caption">Récoltes de la campagne (kg)</div></div></div></div>
+    <div class="col-md-4"><div class="card stat-card featured-stat"><div class="card-body"><div class="stat-top"><span class="stat-icon">↗</span><span class="stat-label">ACTIVITÉ</span></div><div class="display-6" th:text="${#numbers.formatDecimal(s.chiffreAffaires,1,'WHITESPACE',0,'POINT')}">0</div><div class="stat-caption">Chiffre d’affaires</div></div></div></div>
+    <div class="col-md-4"><div class="card stat-card"><div class="card-body"><div class="stat-top"><span class="stat-icon gold-icon">◇</span><span class="stat-label">SUIVI</span></div><div class="display-6" th:text="${#numbers.formatDecimal(s.creditsEnCours,1,'WHITESPACE',0,'POINT')}">0</div><div class="stat-caption">Crédits en cours</div></div></div></div>
   </div>
-</div>
+  <div class="row g-4">
+    <div class="col-lg-6 mb-2">
+      <section class="card chart-card h-100">
+        <div class="card-body">
+          <div class="section-heading"><div><span class="eyebrow">RENDEMENTS</span><h2 class="h5 mb-0">Quantités récoltées par culture</h2></div><span class="unit-pill">KG</span></div>
+          <div class="chart-wrap"><canvas id="graph" height="180"></canvas></div>
+        </div>
+      </section>
+    </div>
+    <div class="col-lg-6 mb-2" sec:authorize="hasRole('GESTIONNAIRE')">
+      <section class="card journal-card h-100">
+        <div class="card-body">
+          <div class="section-heading"><div><span class="eyebrow">VIE DE LA COOPÉRATIVE</span><h2 class="h5 mb-0">Dernières actions</h2></div><span class="journal-mark">✦</span></div>
+          <div class="table-responsive">
+            <table class="table table-sm mb-0">
+              <thead><tr><th>Date</th><th>Membre</th><th>Action</th></tr></thead>
+              <tbody><tr th:each="j : ${s.journal}"><td class="text-muted" th:text="${#temporals.format(j.dateAction,'dd/MM HH:mm')}"></td><td class="fw-semibold" th:text="${j.utilisateur}"></td><td th:text="${j.action}"></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+<style>
+  .dashboard-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+  .eyebrow { display:block; margin-bottom:.45rem; color:#8b7545; font-size:.68rem; font-weight:800; letter-spacing:.14em; }
+  .dashboard-heading h1 { letter-spacing:-.055em; }
+  .campaign-name { color:var(--forest); }
+  .season-mark { width:82px; height:82px; flex:0 0 82px; display:flex; align-items:center; justify-content:center; gap:.3rem; border:1px solid #e8dfc7; border-radius:50%; background:var(--gold-soft); color:var(--forest); }
+  .season-mark span { color:var(--gold); font-size:1.75rem; }
+  .season-mark small { font-size:.48rem; font-weight:800; line-height:1.25; letter-spacing:.08em; }
+  .stat-card { height:100%; overflow:hidden; position:relative; transition:transform .2s ease, box-shadow .2s ease; }
+  .stat-card:hover { transform:translateY(-3px); box-shadow:0 12px 28px rgba(28,54,39,.1); }
+  .stat-card::after { position:absolute; right:-20px; bottom:-32px; width:100px; height:100px; border:1px solid rgba(47,118,85,.08); border-radius:50%; content:''; }
+  .stat-card .card-body { padding:1.25rem 1.35rem; }
+  .stat-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:.8rem; }
+  .stat-icon { width:34px; height:34px; display:grid; place-items:center; border-radius:10px; background:var(--leaf-soft); color:var(--leaf); font-size:1.15rem; }
+  .gold-icon { background:var(--gold-soft); color:#a7802e; }
+  .stat-label { color:#91a096; font-size:.62rem; font-weight:800; letter-spacing:.12em; }
+  .stat-card .display-6 { color:var(--forest); font-size:2rem; font-weight:800; letter-spacing:-.06em; line-height:1.1; }
+  .stat-caption { margin-top:.3rem; color:var(--muted); font-size:.83rem; }
+  .featured-stat { border-color:#d6e4d8; background:linear-gradient(135deg,#fff 20%,#f1f7f0); }
+  .section-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.1rem; }
+  .section-heading .eyebrow { margin-bottom:.3rem; }
+  .unit-pill { border-radius:99px; padding:.35rem .65rem; background:var(--gold-soft); color:#8f702f; font-size:.68rem; font-weight:800; letter-spacing:.08em; }
+  .chart-wrap { min-height:240px; }
+  .journal-mark { color:var(--gold); font-size:1.4rem; }
+  @media(max-width:575px) { .season-mark { width:62px; height:62px; flex-basis:62px; } .season-mark small { display:none; } .dashboard-heading h1 { font-size:1.8rem; } }
+</style>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script th:inline="javascript">
   new Chart(document.getElementById('graph'), {
     type: 'bar',
-    data: { labels: /*[[${s.cultures}]]*/ [], datasets: [{ label: 'Quantité (kg)', data: /*[[${s.quantites}]]*/ [], backgroundColor: '#198754' }] },
-    options: { plugins: { legend: { display: false } } }
+    data: {
+      labels: /*[[${s.cultures}]]*/ [],
+      datasets: [{ label: 'Quantité (kg)', data: /*[[${s.quantites}]]*/ [], backgroundColor: '#2f7655', hoverBackgroundColor: '#c99a3b', borderRadius: 7, maxBarThickness: 42 }]
+    },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, border: { display: false }, ticks: { color: '#748078' } }, y: { beginAtZero: true, grid: { color: '#edf0eb' }, border: { display: false }, ticks: { color: '#748078' } } } }
   });
 </script>
-</main>
 </body>
 </html>

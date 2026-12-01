@@ -1,18 +1,68 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: entete('Connexion')}"></head>
-<body class="bg-light">
-<main class="container" style="max-width:420px; margin-top:12vh">
-  <div class="card shadow-sm"><div class="card-body">
-    <h1 class="h4 text-success mb-3">Coopérative agricole</h1>
-    <div class="alert alert-danger" th:if="${param.error}">Identifiant ou mot de passe incorrect.</div>
-    <div class="alert alert-info" th:if="${param.deconnecte}">Vous êtes déconnecté.</div>
-    <form th:action="@{/login}" method="post">
-      <div class="mb-3"><label class="form-label">Identifiant</label><input name="username" class="form-control" autofocus required></div>
-      <div class="mb-3"><label class="form-label">Mot de passe</label><input name="password" type="password" class="form-control" required></div>
-      <button class="btn btn-success w-100">Se connecter</button>
-    </form>
-  </div></div>
+<body class="login-page">
+<main class="login-shell">
+  <section class="login-visual" aria-label="Bienvenue dans votre coopérative">
+    <div class="brand-lockup"><span class="brand-symbol">✳</span><span>TERRE &amp; AVENIR</span></div>
+    <div class="visual-copy">
+      <span class="eyebrow">ENSEMBLE, CULTIVONS L’AVENIR</span>
+      <h1>La force de<br>la terre, <em>en commun.</em></h1>
+      <p>Un espace dédié à celles et ceux qui font grandir notre coopérative, saison après saison.</p>
+    </div>
+    <div class="visual-footer"><span>🌱</span> Une agriculture qui rassemble</div>
+  </section>
+  <section class="login-panel">
+    <div class="login-content">
+      <div class="mobile-brand"><span>✳</span> TERRE &amp; AVENIR</div>
+      <span class="eyebrow">VOTRE ESPACE COOPÉRATIF</span>
+      <h2>Bon retour parmi nous</h2>
+      <p class="login-subtitle">Connectez-vous pour accéder à votre espace.</p>
+      <div class="alert alert-danger" th:if="${param.error}">Identifiant ou mot de passe incorrect.</div>
+      <div class="alert alert-info" th:if="${param.deconnecte}">Vous êtes déconnecté.</div>
+      <form th:action="@{/login}" method="post">
+        <div class="mb-3"><label class="form-label" for="username">Identifiant</label><input id="username" name="username" class="form-control" autocomplete="username" placeholder="Votre identifiant" autofocus required></div>
+        <div class="mb-4"><label class="form-label" for="password">Mot de passe</label><input id="password" name="password" type="password" class="form-control" autocomplete="current-password" placeholder="Votre mot de passe" required></div>
+        <button class="btn btn-success w-100 login-submit">Se connecter <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="login-note"><span>✦</span> Un espace sûr pour les membres de la coopérative</p>
+    </div>
+  </section>
 </main>
+<style>
+  body.login-page { min-height:100vh; display:grid; place-items:center; padding:2rem; background:#eef1e9; }
+  .login-shell { width:min(1040px,100%); min-height:610px; display:grid; grid-template-columns:1fr 1fr; overflow:hidden; border-radius:1.5rem; background:#fff; box-shadow:0 24px 70px rgba(25,55,39,.14); }
+  .login-visual { position:relative; display:flex; flex-direction:column; justify-content:space-between; padding:2.5rem; overflow:hidden; color:#fff; background:linear-gradient(155deg,rgba(17,54,41,.93),rgba(22,67,48,.82)),radial-gradient(ellipse at 30% 90%,#b58a37 0%,#547a43 38%,#163d2f 80%); }
+  .login-visual::before,.login-visual::after { position:absolute; content:''; border:1px solid rgba(255,255,255,.12); border-radius:50%; pointer-events:none; }
+  .login-visual::before { width:450px; height:450px; right:-200px; bottom:-150px; }
+  .login-visual::after { width:330px; height:330px; right:-140px; bottom:-90px; }
+  .brand-lockup { position:relative; z-index:1; display:flex; align-items:center; gap:.7rem; font-size:.75rem; font-weight:800; letter-spacing:.18em; }
+  .brand-symbol { color:#e0b955; font-size:1.6rem; }
+  .visual-copy { position:relative; z-index:1; max-width:430px; margin:auto 0; }
+  .login-visual .eyebrow { color:#dfbd69; }
+  .visual-copy h1 { margin:.8rem 0 1rem; color:#fff; font-size:clamp(2.5rem,5vw,3.8rem); font-weight:800; line-height:1.08; letter-spacing:-.06em; }
+  .visual-copy h1 em { color:#e0bd68; font-style:normal; }
+  .visual-copy p { max-width:350px; color:rgba(255,255,255,.75); font-size:1rem; line-height:1.75; }
+  .visual-footer { position:relative; z-index:1; color:rgba(255,255,255,.76); font-size:.83rem; }
+  .visual-footer span { margin-right:.45rem; }
+  .login-panel { display:grid; place-items:center; padding:3rem; }
+  .login-content { width:min(360px,100%); }
+  .login-content h2 { margin:.35rem 0 .5rem; color:var(--forest); font-size:1.85rem; font-weight:800; letter-spacing:-.055em; }
+  .login-subtitle { margin-bottom:2rem; color:var(--muted); font-size:.9rem; }
+  .login-content .form-control { min-height:48px; }
+  .login-submit { min-height:49px; display:flex; align-items:center; justify-content:center; gap:.7rem; box-shadow:0 8px 18px rgba(47,118,85,.18); }
+  .login-submit span { font-size:1.1rem; }
+  .login-note { margin:1.5rem 0 0; color:#89958d; text-align:center; font-size:.75rem; }
+  .login-note span { color:var(--gold); }
+  .mobile-brand { display:none; }
+  @media(max-width:767px) {
+    body.login-page { padding:1rem; }
+    .login-shell { min-height:unset; grid-template-columns:1fr; }
+    .login-visual { display:none; }
+    .login-panel { padding:2.25rem 1.5rem; }
+    .mobile-brand { display:flex; align-items:center; gap:.5rem; margin-bottom:2.5rem; color:var(--forest); font-size:.72rem; font-weight:800; letter-spacing:.14em; }
+    .mobile-brand span { color:var(--gold); font-size:1.4rem; }
+  }
+</style>
 </body>
 </html>
