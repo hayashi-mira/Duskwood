@@ -12,6 +12,7 @@ import agro.ga.Duskwood.repository.UtilisateurRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -63,8 +64,7 @@ class AdherentServiceTest {
 
         service.enregistrerAvecCompte(adherent, "Secret123!");
 
-        verify(utilisateurRepository).save(any(Utilisateur.class));
-        var captor = org.mockito.ArgumentCaptor.forClass(Utilisateur.class);
+        ArgumentCaptor<Utilisateur> captor = ArgumentCaptor.forClass(Utilisateur.class);
         verify(utilisateurRepository).save(captor.capture());
         Utilisateur utilisateur = captor.getValue();
         assertEquals("COOP-100", utilisateur.getUsername());
@@ -89,5 +89,41 @@ class AdherentServiceTest {
         assertThrows(RegleGestionException.class, () -> service.enregistrerAvecCompte(adherent, "Secret123!"));
         verify(adherentRepository, never()).save(any(Adherent.class));
         verify(utilisateurRepository, never()).save(any(Utilisateur.class));
+    }
+
+    @Test
+    void modification_du_matricule_met_a_jour_l_identifiant_du_compte() {
+        adherent.setId(42L);
+        adherent.setMatricule(" COOP-200 ");
+        Utilisateur compte = new Utilisateur();
+        compte.setId(7L);
+        compte.setUsername("COOP-100");
+        compte.setAdherent(adherent);
+
+        when(adherentRepository.findByMatricule("COOP-200")).thenReturn(Optional.empty());
+        when(utilisateurRepository.findByUsername("COOP-200")).thenReturn(Optional.empty());
+        when(utilisateurRepository.findByAdherent(adherent)).thenReturn(Optional.of(compte));
+        when(adherentRepository.save(adherent)).thenReturn(adherent);
+
+        service.enregistrer(adherent);
+
+        assertEquals("COOP-200", adherent.getMatricule());
+        assertEquals("COOP-200", compte.getUsername());
+        verify(utilisateurRepository).save(compte);
+    }
+
+    @Test
+    void suppression_adherent_supprime_aussi_son_compte_associe() {
+        adherent.setId(42L);
+        Utilisateur compte = new Utilisateur();
+        compte.setAdherent(adherent);
+        when(adherentRepository.findById(42L)).thenReturn(Optional.of(adherent));
+        when(utilisateurRepository.findByAdherent(adherent)).thenReturn(Optional.of(compte));
+
+        service.supprimer(42L);
+
+        verify(utilisateurRepository).delete(compte);
+        verify(adherentRepository).delete(adherent);
+        verify(adherentRepository).flush();
     }
 }

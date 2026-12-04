@@ -10,6 +10,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 @Service
@@ -41,8 +42,19 @@ public class AdherentService {
 
     @Transactional
     public Adherent enregistrer(Adherent a) {
-        verifierMatriculeDisponible(a);
+        normaliserEtVerifierMatricule(a);
+        String username = a.getMatricule();
+        Utilisateur compteExistant = utilisateurRepo.findByUsername(username).orElse(null);
+        Utilisateur compteAssocie = a.getId() == null ? null : utilisateurRepo.findByAdherent(a).orElse(null);
+        if (compteExistant != null && !Objects.equals(compteExistant.getId(), compteAssocie == null ? null : compteAssocie.getId())) {
+            throw new RegleGestionException("Un compte existe déjà avec le matricule « " + username + " ».");
+        }
+
         Adherent saved = repo.save(a);
+        if (compteAssocie != null && !username.equals(compteAssocie.getUsername())) {
+            compteAssocie.setUsername(username);
+            utilisateurRepo.save(compteAssocie);
+        }
         journal.log("ADHERENT_ENREGISTRE", saved.getMatricule() + " - " + saved.getNomComplet());
         return saved;
     }
@@ -57,8 +69,8 @@ public class AdherentService {
             throw new RegleGestionException("Le mot de passe du compte doit contenir au moins 8 caractères.");
         }
 
-        verifierMatriculeDisponible(a);
-        String username = a.getMatricule().trim();
+        normaliserEtVerifierMatricule(a);
+        String username = a.getMatricule();
         if (utilisateurRepo.findByUsername(username).isPresent()) {
             throw new RegleGestionException("Un compte existe déjà avec le matricule « " + username + " ».");
         }
@@ -75,9 +87,12 @@ public class AdherentService {
         return saved;
     }
 
-    private void verifierMatriculeDisponible(Adherent a) {
+    private void normaliserEtVerifierMatricule(Adherent a) {
+        if (a.getMatricule() != null) {
+            a.setMatricule(a.getMatricule().trim());
+        }
         repo.findByMatricule(a.getMatricule()).ifPresent(existant -> {
-            if (!existant.getId().equals(a.getId())) {
+            if (!Objects.equals(existant.getId(), a.getId())) {
                 throw new RegleGestionException("Le matricule " + a.getMatricule() + " existe déjà.");
             }
         });
@@ -86,6 +101,7 @@ public class AdherentService {
     @Transactional
     public void supprimer(Long id) {
         Adherent a = trouver(id);
+        utilisateurRepo.findByAdherent(a).ifPresent(utilisateurRepo::delete);
         repo.delete(a);
         repo.flush();
         journal.log("ADHERENT_SUPPRIME", a.getMatricule() + " - " + a.getNomComplet());
