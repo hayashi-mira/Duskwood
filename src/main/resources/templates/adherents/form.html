@@ -5,7 +5,7 @@
 <div th:replace="~{fragments/layout :: nav}"></div>
 <main class="container my-4">
 <div th:replace="~{fragments/layout :: messages}"></div>
-<h1 class="h3">Adhérent</h1>
+<h1 class="h3" th:text="${adherent.id == null} ? 'Nouvel adhérent' : 'Modifier un adhérent'">Adhérent</h1>
 <form th:action="@{/adherents/enregistrer}" th:object="${adherent}" method="post" class="col-lg-6">
   <div th:replace="~{fragments/layout :: erreursGlobales}"></div>
   <input type="hidden" th:field="*{id}">
@@ -15,6 +15,11 @@
   <div class="mb-3"><label class="form-label">Téléphone</label><input class="form-control" th:field="*{telephone}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{telephone}"></div></div>
   <div class="mb-3"><label class="form-label">Village</label><input class="form-control" th:field="*{village}"></div>
   <div class="mb-3"><label class="form-label">Date d'adhésion</label><input type="date" class="form-control" th:field="*{dateAdhesion}" th:errorclass="is-invalid"><div class="invalid-feedback" th:errors="*{dateAdhesion}"></div></div>
+  <div class="mb-3" th:if="${adherent.id == null}">
+    <label class="form-label" for="motDePasse">Mot de passe du compte adhérent</label>
+    <input id="motDePasse" name="motDePasse" type="password" class="form-control" minlength="8" autocomplete="new-password" required>
+    <div class="form-text">Le matricule sera utilisé comme identifiant. Le mot de passe doit contenir au moins 8 caractères.</div>
+  </div>
   <button class="btn btn-success">Enregistrer</button> <a class="btn btn-link" th:href="@{/adherents}">Annuler</a>
 </form>
 </main>

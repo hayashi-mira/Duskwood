@@ -6,6 +6,7 @@ import agro.ga.Duskwood.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.Value;
 import org.springframework.data.domain.*;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
@@ -15,6 +16,7 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class AdherentService {
     private static final Set<String> TRIS = Set.of("nom", "prenom", "matricule", "village", "dateAdhesion");
+    private static final int LONGUEUR_MIN_MOT_DE_PASSE = 8;
 
     private final AdherentRepository repo;
     private final UtilisateurRepository utilisateurRepo;
@@ -22,6 +24,7 @@ public class AdherentService {
     private final DistributionIntrantRepository distributionRepo;
     private final RepartitionRevenuRepository repartitionRepo;
     private final JournalService journal;
+    private final PasswordEncoder passwordEncoder;
 
     /** S3 : recherche, tri et pagination. */
     public Page<Adherent> rechercher(String q, int page, String tri, String dir) {
@@ -38,14 +41,46 @@ public class AdherentService {
 
     @Transactional
     public Adherent enregistrer(Adherent a) {
+        verifierMatriculeDisponible(a);
+        Adherent saved = repo.save(a);
+        journal.log("ADHERENT_ENREGISTRE", saved.getMatricule() + " - " + saved.getNomComplet());
+        return saved;
+    }
+
+    /** Crée atomiquement l'adhérent et son compte ADHERENT ; le matricule sert d'identifiant. */
+    @Transactional
+    public Adherent enregistrerAvecCompte(Adherent a, String motDePasse) {
+        if (a.getId() != null) {
+            throw new RegleGestionException("La création d'un compte est réservée à l'ajout d'un nouvel adhérent.");
+        }
+        if (motDePasse == null || motDePasse.trim().length() < LONGUEUR_MIN_MOT_DE_PASSE) {
+            throw new RegleGestionException("Le mot de passe du compte doit contenir au moins 8 caractères.");
+        }
+
+        verifierMatriculeDisponible(a);
+        String username = a.getMatricule().trim();
+        if (utilisateurRepo.findByUsername(username).isPresent()) {
+            throw new RegleGestionException("Un compte existe déjà avec le matricule « " + username + " ».");
+        }
+
+        Adherent saved = repo.save(a);
+        Utilisateur utilisateur = new Utilisateur();
+        utilisateur.setUsername(username);
+        utilisateur.setPassword(passwordEncoder.encode(motDePasse));
+        utilisateur.setRole(Role.ADHERENT);
+        utilisateur.setAdherent(saved);
+        utilisateurRepo.save(utilisateur);
+
+        journal.log("ADHERENT_ET_COMPTE_CREES", saved.getMatricule() + " - " + saved.getNomComplet());
+        return saved;
+    }
+
+    private void verifierMatriculeDisponible(Adherent a) {
         repo.findByMatricule(a.getMatricule()).ifPresent(existant -> {
             if (!existant.getId().equals(a.getId())) {
                 throw new RegleGestionException("Le matricule " + a.getMatricule() + " existe déjà.");
             }
         });
-        Adherent saved = repo.save(a);
-        journal.log("ADHERENT_ENREGISTRE", saved.getMatricule() + " - " + saved.getNomComplet());
-        return saved;
     }
 
     @Transactional

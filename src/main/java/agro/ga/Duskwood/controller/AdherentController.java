@@ -44,15 +44,21 @@ public class AdherentController extends BaseController {
     }
 
     @PostMapping("/enregistrer")
-    public String enregistrer(@Valid @ModelAttribute("adherent") Adherent adherent, BindingResult br, RedirectAttributes ra) {
+    public String enregistrer(@Valid @ModelAttribute("adherent") Adherent adherent, BindingResult br,
+                              @RequestParam(required = false) String motDePasse, RedirectAttributes ra) {
         if (br.hasErrors()) return "adherents/form";
         try {
-            service.enregistrer(adherent);
+            if (adherent.getId() == null) {
+                service.enregistrerAvecCompte(adherent, motDePasse);
+                ra.addFlashAttribute("succes", "Adhérent enregistré. Son compte utilise le matricule comme identifiant.");
+            } else {
+                service.enregistrer(adherent);
+                ra.addFlashAttribute("succes", "Adhérent enregistré.");
+            }
         } catch (RegleGestionException e) {
             br.reject("regle", e.getMessage());
             return "adherents/form";
         }
-        ra.addFlashAttribute("succes", "Adhérent enregistré.");
         return "redirect:/adherents";
     }
 
