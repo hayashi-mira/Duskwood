@@ -5,7 +5,6 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <!-- Le sujet exige Spring Boot 3.x -->
     <version>3.5.6</version>
     <relativePath/>
   </parent>

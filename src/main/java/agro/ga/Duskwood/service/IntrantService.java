@@ -11,7 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.List;
 
-/** F4 : catalogue des intrants et distribution à crédit. */
 @Service
 @RequiredArgsConstructor
 public class IntrantService {
@@ -61,7 +60,7 @@ public class IntrantService {
         d.setIntrant(intrant);
         d.setCampagne(c);
         d.setQuantite(f.getQuantite());
-        d.setMontant(intrant.getPrixUnitaire().multiply(BigDecimal.valueOf(f.getQuantite()))); // crédit figé
+        d.setMontant(intrant.getPrixUnitaire().multiply(BigDecimal.valueOf(f.getQuantite()))); 
         d.setDateDistribution(f.getDateDistribution());
         intrant.setQuantiteStock(intrant.getQuantiteStock() - f.getQuantite());
         intrantRepo.save(intrant);

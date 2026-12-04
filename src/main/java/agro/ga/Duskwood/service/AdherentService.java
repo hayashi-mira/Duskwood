@@ -107,7 +107,7 @@ public class AdherentService {
         journal.log("ADHERENT_SUPPRIME", a.getMatricule() + " - " + a.getNomComplet());
     }
 
-    /** Données de l'espace personnel d'un adhérent (lecture seule). */
+  
     public Espace espace(String username) {
         Utilisateur u = utilisateurRepo.findByUsername(username)
                 .orElseThrow(() -> new RessourceIntrouvableException("Utilisateur introuvable."));

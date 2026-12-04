@@ -9,7 +9,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 
-/** S8 : journalisation des actions importantes (qui, quoi, quand). */
 @Slf4j
 @Service
 @RequiredArgsConstructor

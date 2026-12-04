@@ -7,7 +7,6 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
-/** S5 : gestion centralisée des erreurs. */
 @ControllerAdvice
 public class GlobalExceptionHandler {
 

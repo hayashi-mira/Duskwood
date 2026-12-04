@@ -5,7 +5,6 @@ import agro.ga.Duskwood.exception.RessourceIntrouvableException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** Exécute une action et prépare le message flash (succès ou erreur) avant la redirection. */
 public abstract class BaseController {
     protected String action(Runnable operation, String messageSucces, RedirectAttributes ra, String redirection) {
         try {

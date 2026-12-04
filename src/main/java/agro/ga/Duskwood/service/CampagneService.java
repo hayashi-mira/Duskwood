@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
 
-/** F6 et F7 : clôture de campagne, répartition des revenus et bilan. */
+
 @Service
 @RequiredArgsConstructor
 public class CampagneService {
@@ -55,10 +55,7 @@ public class CampagneService {
         return repartition;
     }
 
-    /**
-     * R1 : revenu d'une culture réparti au prorata des quantités livrées de cette culture.
-     * R2 : crédit d'intrants déduit du revenu de l'adhérent.
-     */
+  
     public List<RepartitionRevenu> calculerRepartition(Campagne c) {
         List<Recolte> recoltes = recolteRepo.findByCampagne(c);
         List<Vente> ventes = venteRepo.findByCampagne(c);
@@ -100,7 +97,6 @@ public class CampagneService {
         return resultat;
     }
 
-    /** F7 : bilan de campagne (aperçu si la campagne est encore ouverte). */
     public Bilan bilan(Long id) {
         Campagne c = trouver(id);
         List<Recolte> recoltes = recolteRepo.findByCampagne(c);

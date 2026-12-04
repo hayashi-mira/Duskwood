@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Set;
 
-/** F2 : récoltes livrées. Chaque opération met à jour le stock dans la même transaction. */
 @Service
 @RequiredArgsConstructor
 public class RecolteService {
@@ -60,10 +59,10 @@ public class RecolteService {
     @Transactional
     public Recolte modifier(Long id, RecolteForm f) {
         Recolte r = trouver(id);
-        verifierCampagneOuverte(r.getCampagne());         // R3 sur l'ancienne campagne
+        verifierCampagneOuverte(r.getCampagne());         
         Campagne c = campagne(f.getCampagneId());
-        verifierCampagneOuverte(c);                       // R3 sur la nouvelle
-        stockService.sortir(r.getCulture(), r.getQuantiteKg()); // annule l'effet de l'ancienne saisie
+        verifierCampagneOuverte(c);                       
+        stockService.sortir(r.getCulture(), r.getQuantiteKg()); 
         remplir(r, f, c);
         stockService.entrer(r.getCulture(), r.getQuantiteKg());
         recolteRepo.save(r);
@@ -75,7 +74,7 @@ public class RecolteService {
     public void supprimer(Long id) {
         Recolte r = trouver(id);
         verifierCampagneOuverte(r.getCampagne());
-        stockService.sortir(r.getCulture(), r.getQuantiteKg()); // refuse si déjà vendue
+        stockService.sortir(r.getCulture(), r.getQuantiteKg()); 
         recolteRepo.delete(r);
         journal.log("RECOLTE_SUPPRIMEE", "id " + id);
     }

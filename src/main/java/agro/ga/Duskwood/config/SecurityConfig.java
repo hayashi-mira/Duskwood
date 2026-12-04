@@ -7,7 +7,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
-/** S1 : authentification par formulaire, mots de passe BCrypt, 3 rôles. */
 @Configuration
 public class SecurityConfig {
 

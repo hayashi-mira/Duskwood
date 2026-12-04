@@ -11,7 +11,6 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-/** Jeu de données de démonstration (créé une seule fois, au premier démarrage). */
 @Component
 @RequiredArgsConstructor
 public class DataSeeder implements CommandLineRunner {

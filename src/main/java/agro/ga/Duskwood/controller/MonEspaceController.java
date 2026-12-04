@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import java.security.Principal;
 
-/** Espace personnel de l'adhérent : lecture seule de ses propres données. */
 @Controller
 @RequestMapping("/mon-espace")
 @RequiredArgsConstructor

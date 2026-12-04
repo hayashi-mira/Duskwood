@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
-/** F5 : ventes collectives aux acheteurs. */
 @Service
 @RequiredArgsConstructor
 public class VenteService {
@@ -25,10 +24,10 @@ public class VenteService {
     public Vente vendre(VenteForm f) {
         Campagne c = campagneRepo.findById(f.getCampagneId())
                 .orElseThrow(() -> new RessourceIntrouvableException("Campagne introuvable."));
-        RecolteService.verifierCampagneOuverte(c);        // R3
+        RecolteService.verifierCampagneOuverte(c);       
         Culture culture = cultureRepo.findById(f.getCultureId())
                 .orElseThrow(() -> new RessourceIntrouvableException("Culture introuvable."));
-        stockService.sortir(culture, f.getQuantiteKg());  // refuse si stock insuffisant
+        stockService.sortir(culture, f.getQuantiteKg());  
         Vente v = new Vente();
         v.setCampagne(c);
         v.setCulture(culture);
@@ -45,7 +44,7 @@ public class VenteService {
     public void annuler(Long id) {
         Vente v = venteRepo.findById(id).orElseThrow(() -> new RessourceIntrouvableException("Vente introuvable."));
         RecolteService.verifierCampagneOuverte(v.getCampagne());
-        stockService.entrer(v.getCulture(), v.getQuantiteKg()); // le stock est restitué
+        stockService.entrer(v.getCulture(), v.getQuantiteKg()); 
         venteRepo.delete(v);
         journal.log("VENTE_ANNULEE", "id " + id);
     }

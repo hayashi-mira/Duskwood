@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.util.*;
 
-/** S7 : tableau de bord de synthèse. */
 @Service
 @RequiredArgsConstructor
 public class DashboardService {
