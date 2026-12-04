@@ -8,10 +8,10 @@ intrants à crédit, ventes collectives, répartition des revenus au prorata et 
 JDK 17+, Maven 3.9+, MySQL 8.
 
 ## Installation et lancement
-1. Exécuter `database/01_creation_base.sql` (remplacer `CHANGER_ME` par un mot de passe).
+1. Exécuter `database/01_creation_base.sql`.
 2. Définir les variables d'environnement (aucun mot de passe dans le dépôt) :
-   - Linux/macOS : `export DB_USER=coop_user DB_PASSWORD=votre_mot_de_passe`
-   - Windows (PowerShell) : `$env:DB_USER="coop_user"; $env:DB_PASSWORD="votre_mot_de_passe"`
+   - Linux/macOS : `export DB_USER=coop_user DB_PASSWORD=Gestion@2026`
+   - Windows (PowerShell) : `$env:DB_USER="coop_user"; $env:DB_PASSWORD="Gestion@2026"`
 3. `mvn spring-boot:run` (ou `./mvnw spring-boot:run`)
 4. Ouvrir http://localhost:8080 — les tables et le jeu de démonstration sont créés au premier démarrage.
 
