@@ -85,6 +85,7 @@
     <div class="collapse navbar-collapse" id="mainNav">
       <ul class="navbar-nav me-auto flex-row flex-wrap gap-3">
         <li class="nav-item" sec:authorize="hasRole('GESTIONNAIRE')"><a class="nav-link" th:href="@{/adherents}">Adhérents</a></li>
+        <li class="nav-item" sec:authorize="hasRole('GESTIONNAIRE')"><a class="nav-link" th:href="@{/utilisateurs}">Comptes</a></li>
         <li class="nav-item" sec:authorize="hasRole('GESTIONNAIRE')"><a class="nav-link" th:href="@{/parcelles}">Parcelles</a></li>
         <li class="nav-item" sec:authorize="hasRole('GESTIONNAIRE')"><a class="nav-link" th:href="@{/cultures}">Cultures</a></li>
         <li class="nav-item" sec:authorize="hasAnyRole('GESTIONNAIRE','MAGASINIER')"><a class="nav-link" th:href="@{/recoltes}">Récoltes</a></li>

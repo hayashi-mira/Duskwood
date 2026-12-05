@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: entete('Gestion des comptes')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container my-4">
+  <div th:replace="~{fragments/layout :: messages}"></div>
+  <div class="row g-4">
+    <section class="col-lg-5">
+      <div class="card">
+        <div class="card-body">
+          <h1 class="h4 mb-3" th:text="${utilisateurForm.id == null} ? 'Créer un compte' : 'Modifier un compte'">Créer un compte</h1>
+          <div class="alert alert-danger" th:if="${erreurFormulaire}" th:text="${erreurFormulaire}"></div>
+          <form th:action="@{/utilisateurs/enregistrer}" th:object="${utilisateurForm}" method="post">
+            <input type="hidden" th:field="*{id}">
+            <div class="mb-3">
+              <label for="username" class="form-label">Identifiant</label>
+              <input id="username" class="form-control" th:field="*{username}" autocomplete="username" required>
+            </div>
+            <div class="mb-3">
+              <label for="role" class="form-label">Rôle</label>
+              <select id="role" class="form-select" th:field="*{role}" required>
+                <option value="">Sélectionner un rôle</option>
+                <option th:each="role : ${roles}" th:value="${role}" th:text="${role}"></option>
+              </select>
+            </div>
+            <div class="mb-3" id="adherent-field">
+              <label for="adherentId" class="form-label">Adhérent associé</label>
+              <select id="adherentId" class="form-select" th:field="*{adherentId}">
+                <option value="">Sélectionner un adhérent</option>
+                <option th:each="adherent : ${adherents}" th:value="${adherent.id}"
+                        th:text="${adherent.matricule + ' — ' + adherent.nomComplet}"></option>
+              </select>
+              <div class="form-text">Obligatoire pour le rôle ADHERENT.</div>
+            </div>
+            <div class="mb-3">
+              <label for="motDePasse" class="form-label"
+                     th:text="${utilisateurForm.id == null} ? 'Mot de passe' : 'Nouveau mot de passe (facultatif)'">Mot de passe</label>
+              <input id="motDePasse" name="motDePasse" type="password" class="form-control"
+                     minlength="8" autocomplete="new-password" th:required="${utilisateurForm.id == null}">
+              <div class="form-text" th:if="${utilisateurForm.id != null}">Laissez vide pour conserver le mot de passe actuel.</div>
+            </div>
+            <button class="btn btn-success" type="submit">Enregistrer</button>
+            <a class="btn btn-outline-secondary" th:href="@{/utilisateurs}">Nouveau</a>
+          </form>
+        </div>
+      </div>
+    </section>
+    <section class="col-lg-7">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="h4 mb-3">Comptes utilisateurs</h2>
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead><tr><th>Identifiant</th><th>Rôle</th><th>Adhérent</th><th>État</th><th>Actions</th></tr></thead>
+              <tbody>
+                <tr th:each="utilisateur : ${utilisateurs}">
+                  <td class="fw-semibold" th:text="${utilisateur.username}"></td>
+                  <td th:text="${utilisateur.role}"></td>
+                  <td th:text="${utilisateur.adherent != null ? utilisateur.adherent.nomComplet : '—'}"></td>
+                  <td><span class="badge" th:classappend="${utilisateur.actif} ? ' text-bg-success' : ' text-bg-secondary'"
+                            th:text="${utilisateur.actif} ? 'Actif' : 'Désactivé'"></span></td>
+                  <td class="text-nowrap">
+                    <a class="btn btn-sm btn-outline-primary" th:href="@{/utilisateurs/{id}/modifier(id=${utilisateur.id})}">Modifier</a>
+                    <form th:action="@{/utilisateurs/{id}/activation(id=${utilisateur.id})}" method="post" class="d-inline">
+                      <button class="btn btn-sm" th:classappend="${utilisateur.actif} ? ' btn-outline-danger' : ' btn-outline-success'"
+                              th:text="${utilisateur.actif} ? 'Désactiver' : 'Activer'"></button>
+                    </form>
+                  </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(utilisateurs)}"><td colspan="5" class="text-center text-muted">Aucun compte trouvé.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+  const roleSelect = document.getElementById('role');
+  const adherentField = document.getElementById('adherent-field');
+  const adherentSelect = document.getElementById('adherentId');
+  function updateAdherentField() {
+    const isAdherent = roleSelect.value === 'ADHERENT';
+    adherentField.hidden = !isAdherent;
+    adherentSelect.required = isAdherent;
+  }
+  roleSelect.addEventListener('change', updateAdherentField);
+  updateAdherentField();
+</script>
+</body>
+</html>
